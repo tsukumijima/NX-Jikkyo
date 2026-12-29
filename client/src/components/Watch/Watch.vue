@@ -278,6 +278,9 @@ export default defineComponent({
         }
         &.dplayer-mobile .dplayer-notice {
             bottom: 71px !important;
+            @include smartphone-vertical {
+                bottom: 50px !important;
+            }
         }
     }
 }
@@ -286,18 +289,21 @@ export default defineComponent({
 .watch-container.watch-container--video.watch-container--fullscreen {
     .watch-player__dplayer {
         .dplayer-bar-wrap {
-            width: calc(100% - (18px * 2));
+            width: calc(100% - (18px * 2)) !important;
         }
         &.dplayer-mobile .dplayer-bar-wrap {
             width: calc(100% - (30px * 2));
+            @include tablet-horizontal {
+                width: calc(100% - (30px * 2)) !important;
+            }
             @include tablet-vertical {
-                width: calc(100% - (18px * 2));
+                width: calc(100% - (18px * 2)) !important;
             }
             @include smartphone-horizontal {
-                width: calc(100% - (18px * 2));
+                width: calc(100% - (18px * 2)) !important;
             }
             @include smartphone-vertical {
-                width: calc(100% - (18px * 2));
+                width: calc(100% - (18px * 2)) !important;
             }
         }
     }

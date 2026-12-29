@@ -206,6 +206,15 @@ export default defineComponent({
             bottom: 54px !important;
             width: calc(100% - 68px - (18px * 2));
             box-sizing: border-box;
+            @include tablet-vertical {
+                width: calc(100% - (18px * 2));
+            }
+            @include smartphone-horizontal {
+                width: calc(100% - (18px * 2));
+            }
+            @include smartphone-vertical {
+                width: calc(100% - (18px * 2));
+            }
         }
         .dplayer-icons {
             bottom: auto !important;
@@ -437,7 +446,17 @@ export default defineComponent({
                     width: calc(100% - (18px * 2));
                 }
                 @include smartphone-vertical {
-                    width: calc(100% - (18px * 2));
+                    // スマホ縦画面のみ、シークバーをプレイヤーの下辺に配置
+                    width: 100%;
+                    left: 0px !important;
+                    bottom: -6px !important;
+                    z-index: 100;
+                }
+                .dplayer-thumb {
+                    // タッチデバイスのみ、コントロール表示時は常にシークバーのつまみを表示する
+                    @media (hover: none) {
+                        transform: scale(1) !important;
+                    }
                 }
             }
         }
