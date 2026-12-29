@@ -2215,9 +2215,9 @@ doctrine@^3.0.0:
   dependencies:
     esutils "^2.0.2"
 
-"dplayer@github:tsukumijima/DPlayer#v1.33.2":
-  version "1.33.2"
-  resolved "https://codeload.github.com/tsukumijima/DPlayer/tar.gz/e1132aa9bef23013dfd49ea228622daa6aebc0b0"
+"dplayer@github:tsukumijima/DPlayer#v1.33.4":
+  version "1.33.4"
+  resolved "https://codeload.github.com/tsukumijima/DPlayer/tar.gz/a52bc78b7d19dd2f6fb399840e82004c7500d1e3"
   dependencies:
     aribb24.js "~1.11.5"
     axios "^1.7.2"
