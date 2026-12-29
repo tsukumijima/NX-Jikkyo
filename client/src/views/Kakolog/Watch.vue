@@ -117,7 +117,7 @@ export default defineComponent({
             recorded_program.recorded_video.recording_end_time = kakolog_end_dayjs.toISOString();
             recorded_program.recording_start_margin = 0;
             recorded_program.recording_end_margin = 0;
-            recorded_program.title = `${channel.name}【ニコニコ実況${kakolog_start_dayjs.isAfter('2024-06-09') ? '+NX-Jikkyo' : ''}】${display_date.format('YYYY年MM月DD日')}`;
+            recorded_program.title = `${channel.name}【ニコニコ実況${kakolog_start_dayjs.isAfter(dayjs('2024-06-09')) ? '+NX-Jikkyo' : ''}】${display_date.format('YYYY年MM月DD日')}`;
             recorded_program.description = '';
             recorded_program.detail = {
                 '過去ログ再生について': (
