@@ -22,7 +22,7 @@
         </v-progress-circular>
         <div class="watch-player__dplayer"></div>
         <div class="watch-player__dplayer-setting-cover"
-            :class="{'watch-player__dplayer-setting-cover--display': playerStore.is_player_setting_panel_open}"
+            :class="{'watch-player__dplayer-setting-cover--display': playerStore.is_player_setting_panel_open && playerStore.is_fullscreen === false}"
             @click="handleSettingCoverClick"></div>
         <div class="watch-player__button"
                 @mousemove="playerStore.event_emitter.emit('SetControlDisplayTimer', {event: $event})"
@@ -124,6 +124,9 @@ export default defineComponent({
 
 // DPlayer のデフォルトスタイルを上書き
 .watch-player__dplayer {
+    @include smartphone-vertical {
+        overflow: visible !important;
+    }
     svg circle, svg path {
         fill: rgb(var(--v-theme-text)) !important;
     }
@@ -368,9 +371,6 @@ export default defineComponent({
     .dplayer-setting-box {
         z-index: 10 !important;
         @include tablet-vertical {
-            height: calc(100% - 60px) !important;
-        }
-        @include smartphone-vertical {
             height: calc(100% - 60px) !important;
         }
         .dplayer-setting-origin-panel {
