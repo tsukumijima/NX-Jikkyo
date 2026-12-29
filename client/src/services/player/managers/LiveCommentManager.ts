@@ -66,6 +66,10 @@ class LiveCommentManager implements PlayerManager {
     // 再接続中かどうか
     private reconnecting = false;
 
+    // 最後に正常に接続できてから、連続して再接続を試みた回数
+    // reconnect() で加算し、コメントセッションで過去コメントを受信し終えた時点 (正常に接続できた時点) で 0 に戻す
+    private reconnect_count = 0;
+
     // 再接続の再試行タイマーの ID
     private reconnect_timeout_id: number | null = null;
 
@@ -101,6 +105,24 @@ class LiveCommentManager implements PlayerManager {
 
 
     /**
+     * 接続の切断や再接続に関する通知をプレイヤーに表示すべきかどうか
+     * コメントサーバーが停止している間は再接続の失敗が 3 秒ごとに続き、そのたびに通知が表示されてしまう
+     * 連続して 3 回再接続を試みても接続できない場合は、裏では再接続を続けたまま通知だけを表示しないようにする
+     */
+    private get should_show_connection_notice(): boolean {
+        // 連続して 3 回再接続を試みても接続できていない
+        if (this.reconnect_count >= 3) {
+            return false;
+        }
+        // 「再起動しています…」の通知を上書きしないようにする
+        if (this.player.template.notice.textContent!.includes('再起動しています…') === true) {
+            return false;
+        }
+        return true;
+    }
+
+
+    /**
      * ニコニコ実況または NX-Jikkyo に接続し、セッションを初期化する
      */
     public async init(): Promise<void> {
@@ -109,6 +131,9 @@ class LiveCommentManager implements PlayerManager {
 
         // 破棄済みかどうかのフラグを下ろす
         this.destroyed = false;
+
+        // チャンネル切り替えなどで新たに接続し直すので、再接続を試みた回数をリセットする
+        this.reconnect_count = 0;
 
         // ニコニコアカウント連携状態を事前にキャッシュさせておく
         await user_store.fetchUser();
@@ -294,7 +319,9 @@ class LiveCommentManager implements PlayerManager {
             // ニコニコ生放送からエラーが返された: 普通発生しないため警告メッセージとして表示
             } else if (websocket_info.nicolive_watch_session_error !== null) {
                 console.warn(`[LiveCommentManager][WatchSession] Failed to get Nicolive watch session URL. (${websocket_info.nicolive_watch_session_error})`);
-                this.player.notice(`${websocket_info.nicolive_watch_session_error}代わりに NX-Jikkyo にコメントします。`, undefined, undefined, '#FFA86A');
+                if (this.should_show_connection_notice === true) {
+                    this.player.notice(`${websocket_info.nicolive_watch_session_error}代わりに NX-Jikkyo にコメントします。`, undefined, undefined, '#FFA86A');
+                }
             }
         }
 
@@ -328,7 +355,7 @@ class LiveCommentManager implements PlayerManager {
 
             // 接続切断の理由を表示
             const code = event.code;
-            if (this.player.template.notice.textContent!.includes('再起動しています…') === false) {
+            if (this.should_show_connection_notice === true) {
                 this.player.notice(`${this.watch_session_type}との接続が切断されました。(Code: ${code})`, undefined, undefined, '#FF6F6A');
             }
             console.error(`[LiveCommentManager][WatchSession] Connection closed. (Code: ${code})`);
@@ -419,7 +446,7 @@ class LiveCommentManager implements PlayerManager {
                     }
 
                     // エラー情報を表示
-                    if (this.player.template.notice.textContent!.includes('再起動しています…') === false) {
+                    if (this.should_show_connection_notice === true) {
                         this.player.notice(error, undefined, undefined, '#FF6F6A');
                     }
                     console.error(`[LiveCommentManager][WatchSession] Error occurred. (Code: ${message.data.code})`);
@@ -481,7 +508,7 @@ class LiveCommentManager implements PlayerManager {
                     }
 
                     // 接続切断の理由を表示
-                    if (this.player.template.notice.textContent!.includes('再起動しています…') === false) {
+                    if (this.should_show_connection_notice === true) {
                         this.player.notice(disconnect_reason, undefined, undefined, '#FF6F6A');
                     }
                     console.error(`[LiveCommentManager][WatchSession] Disconnected. (Reason: ${message.data.reason})`);
@@ -619,7 +646,7 @@ class LiveCommentManager implements PlayerManager {
 
             // 接続切断の理由を表示
             const code = event.code;
-            if (this.player.template.notice.textContent!.includes('再起動しています…') === false) {
+            if (this.should_show_connection_notice === true) {
                 this.player.notice(`NX-Jikkyo との接続が切断されました。(Code: ${code})`, undefined, undefined, '#FF6F6A');
             }
             console.error(`[LiveCommentManager][CommentSession] Connection closed. (Code: ${code})`);
@@ -672,6 +699,11 @@ class LiveCommentManager implements PlayerManager {
             // この時点で初期コメントを一気にイベントリスナーに送信する
             if (message.ping !== undefined && message.ping.content === 'rf:0') {
                 initial_comments_received = true;
+
+                // コメントサーバーに正常に接続できたので、再接続を試みた回数をリセットする
+                // 以降に接続が切断された場合は、再び切断や再接続の通知が表示される
+                this.reconnect_count = 0;
+
                 if (this.destroyed === false && current_abort_signal.aborted === false) {  // まだ破棄・切断されていない場合のみイベントを発火
                     player_store.event_emitter.emit('CommentReceived', {
                         is_initial_comments: true,
@@ -933,9 +965,13 @@ class LiveCommentManager implements PlayerManager {
         // 再接続を開始
         this.reconnecting = true;
         console.warn('[LiveCommentManager] Reconnecting...');
-        if (this.player.template.notice.textContent!.includes('再起動しています…') === false) {
+        if (this.should_show_connection_notice === true) {
             this.player.notice(`${this.watch_session_type}に再接続しています…`);
         }
+
+        // 再接続を試みた回数を加算する
+        // 通知を表示するかの判定より後に加算し、切断と再接続の通知がそれぞれ 3 回ずつ表示されるようにする
+        this.reconnect_count++;
 
         // 前の視聴セッション・コメントセッションを閉じる (外部からの破棄ではないため this.destroyed は変更しない)
         this.closeSessions();
@@ -953,8 +989,8 @@ class LiveCommentManager implements PlayerManager {
             player_store.live_comment_init_failed_message = watch_session_info.detail;
             console.error('[LiveCommentManager] Reconnection failed.');
 
-            // 無条件にエラーメッセージをプレイヤーに通知
-            if (this.player.template.notice.textContent!.includes('再起動しています…') === false) {
+            // 再接続失敗のエラーメッセージをプレイヤーに通知
+            if (this.should_show_connection_notice === true) {
                 this.player.notice(watch_session_info.detail, undefined, undefined, '#FF6F6A');
             }
 
