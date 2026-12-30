@@ -5,7 +5,6 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from typing import Annotated, Literal, cast
-from zoneinfo import ZoneInfo
 
 from async_lru import alru_cache
 from fastapi import (
@@ -149,8 +148,8 @@ async def GetChannelResponses(full: bool = False) -> list[ChannelResponse]:
             threads = []
 
         # タイムゾーン情報を付加した datetime に変換する
-        start_at = row['start_at'].replace(tzinfo=ZoneInfo('Asia/Tokyo'))
-        end_at = row['end_at'].replace(tzinfo=ZoneInfo('Asia/Tokyo'))
+        start_at = row['start_at'].replace(tzinfo=JST)
+        end_at = row['end_at'].replace(tzinfo=JST)
 
         # スレッドの現在のステータスを算出する
         now = datetime.now(JST)
@@ -458,8 +457,8 @@ async def ChannelThreadsAPI(
     for thread in threads:
 
         # タイムゾーン情報を付加した datetime に変換する
-        start_at = thread['start_at'].replace(tzinfo=ZoneInfo('Asia/Tokyo'))
-        end_at = thread['end_at'].replace(tzinfo=ZoneInfo('Asia/Tokyo'))
+        start_at = thread['start_at'].replace(tzinfo=JST)
+        end_at = thread['end_at'].replace(tzinfo=JST)
 
         # スレッドのステータスを算出
         if start_at <= now <= end_at:

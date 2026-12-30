@@ -8,7 +8,6 @@ import uuid
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import tortoise.contrib.fastapi
 import tortoise.log
@@ -506,7 +505,7 @@ if CONFIG.SPECIFIED_SERVER_PORT == CONFIG.SERVER_PORT:
             # 今日の日付を取得
             now = datetime.now(JST)
             today = now.date()
-            start_time_today = datetime.combine(today, datetime.min.time(), ZoneInfo('Asia/Tokyo')) + timedelta(hours=4)
+            start_time_today = datetime.combine(today, datetime.min.time(), JST) + timedelta(hours=4)
             end_time_today = start_time_today + timedelta(hours=24)
 
             # 今日用のスレッドが既に存在するか確認
@@ -527,7 +526,7 @@ if CONFIG.SPECIFIED_SERVER_PORT == CONFIG.SERVER_PORT:
 
             # 明日の日付を取得
             tomorrow = today + timedelta(days=1)
-            start_time_tomorrow = datetime.combine(tomorrow, datetime.min.time(), ZoneInfo('Asia/Tokyo')) + timedelta(hours=4)
+            start_time_tomorrow = datetime.combine(tomorrow, datetime.min.time(), JST) + timedelta(hours=4)
             end_time_tomorrow = start_time_tomorrow + timedelta(hours=24)
 
             # 明日用のスレッドが既に存在するか確認

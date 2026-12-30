@@ -4,12 +4,11 @@ from datetime import datetime, timedelta
 from time import time
 from typing import Any, Literal
 from urllib.parse import quote
-from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
 from app import logging
-from app.constants import HTTPX_CLIENT
+from app.constants import HTTPX_CLIENT, JST
 from app.utils.TSInformation import TSInformation
 
 
@@ -101,7 +100,7 @@ async def GetNowAndNextProgramInfos() -> dict[str, tuple[ProgramInfo | None, Pro
     """
 
     # 5:00 より前は前日の番組表を取得する
-    now = datetime.now(ZoneInfo('Asia/Tokyo'))
+    now = datetime.now(JST)
     if now.hour < 5:
         date = (now - timedelta(days=1)).strftime('%Y/%m/%d')
     else:
@@ -148,8 +147,8 @@ async def GetNowAndNextProgramInfos() -> dict[str, tuple[ProgramInfo | None, Pro
 
         for program in programs:
             try:
-                start_at = datetime.fromtimestamp(program['startAt'], ZoneInfo('Asia/Tokyo'))
-                end_at = datetime.fromtimestamp(program['endAt'], ZoneInfo('Asia/Tokyo'))
+                start_at = datetime.fromtimestamp(program['startAt'], JST)
+                end_at = datetime.fromtimestamp(program['endAt'], JST)
 
                 if start_at <= now < end_at or (now < start_at and next_program is None):
                     title = TSInformation.formatString(program['title'])
