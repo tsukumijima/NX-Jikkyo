@@ -18,7 +18,9 @@ dependencies = [
     "redis==4.6.0",
     "rich>=13.9.3",
     "taskipy>=1.14.1",
-    "tortoise-orm>=1.1.9",
+    # tortoise-orm 1.2.0 で MySQL の DatetimeField が UTC 保存・UTC 読込へ変更され、既存の JST で保存された DB・生 SQL と9時間ずれてしまうため、
+    # 当面 1.2.0 未満に固定する
+    "tortoise-orm>=1.1.9,<1.2.0",
     "typer>=0.21.0,<1.0.0",
     "types-redis>=4.6.0.20241004,<5.0.0",
     "typing-inspect>=0.9.0,<1.0.0",
