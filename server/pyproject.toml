@@ -1,6 +1,6 @@
 [project]
 name = "NX-Jikkyo"
-version = "1.16.2"
+version = "1.16.3"
 description = "NX-Jikkyo: Nico Nico Jikkyo Alternative"
 requires-python = ">=3.13,<3.14"
 dependencies = [
