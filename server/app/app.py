@@ -331,9 +331,13 @@ if CONFIG.SPECIFIED_SERVER_PORT == CONFIG.SERVER_PORT:
                                     )
                                     new_no = new_no_result[0]['max_no']
 
+                                    # NDGRClient はタイムゾーンなしの datetime を返すため、
+                                    # プロセスの TZ に依存せず JST の aware datetime に揃える
+                                    comment_at = ndgr_comment.at.astimezone(JST)
+
                                     # vpos はスレッドの放送開始時刻から起算した秒 1/100 秒 (10ミリ秒) 単位のタイムスタンプ
                                     ## NX-Jikkyo 側でのスレッド放送開始時刻と、NDGR メッセージサーバーから受信したコメント投稿時刻の差分から算出する
-                                    vpos = int((ndgr_comment.at.timestamp() - active_thread.start_at.timestamp()) * 100)
+                                    vpos = int((comment_at.timestamp() - active_thread.start_at.timestamp()) * 100)
 
                                     # 新しいコメントを作成
                                     ## NDGR メッセージサーバーのコメ番はベストエフォートで一意性が保証されない上齟齬も出るため、当面 NX-Jikkyo 側に合わせている
@@ -343,7 +347,7 @@ if CONFIG.SPECIFIED_SERVER_PORT == CONFIG.SERVER_PORT:
                                         thread_id = active_thread.id,  # NX-Jikkyo 側のスレッド ID を入れる
                                         no = new_no,  # NX-Jikkyo 側で算出した値を入れる
                                         vpos = vpos,  # NX-Jikkyo 側で算出した値を入れる
-                                        date = ndgr_comment.at,  # NX-Jikkyo 側では自動生成せず、NDGR メッセージサーバーから受信したコメント投稿時刻を入れる
+                                        date = comment_at,  # NX-Jikkyo 側では自動生成せず、NDGR メッセージサーバーから受信したコメント投稿時刻を入れる
                                         mail = xml_compatible_comment.mail,
                                         user_id = f'nicolive:{xml_compatible_comment.user_id}',
                                         premium = True if xml_compatible_comment.premium == 1 else False,
@@ -523,7 +527,7 @@ if CONFIG.SPECIFIED_SERVER_PORT == CONFIG.SERVER_PORT:
 
             # 明日の日付を取得
             tomorrow = today + timedelta(days=1)
-            start_time_tomorrow = datetime.combine(tomorrow, datetime.min.time()) + timedelta(hours=4)
+            start_time_tomorrow = datetime.combine(tomorrow, datetime.min.time(), ZoneInfo('Asia/Tokyo')) + timedelta(hours=4)
             end_time_tomorrow = start_time_tomorrow + timedelta(hours=24)
 
             # 明日用のスレッドが既に存在するか確認

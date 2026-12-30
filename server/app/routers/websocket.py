@@ -1490,7 +1490,7 @@ async def CommentSessionAPI(
                         ## 例えば when が 2024-01-01 00:00:00 の場合、2023-12-31 23:59:59 までに投稿されたコメントから
                         ## res_from 件分だけコメント投稿時刻順に後ろから遡ってコメントを取得する
                         if 'when' in message['thread']:
-                            when = datetime.fromtimestamp(message['thread']['when'])
+                            when = datetime.fromtimestamp(message['thread']['when'], tz=JST)
                         else:
                             when = None
 

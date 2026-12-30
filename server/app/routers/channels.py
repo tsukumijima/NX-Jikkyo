@@ -472,8 +472,8 @@ async def ChannelThreadsAPI(
         # スレッド情報をレスポンス形式に変換
         thread_responses.append(ThreadWithoutStatisticsResponse(
             id = thread['id'],
-            start_at = thread['start_at'],
-            end_at = thread['end_at'],
+            start_at = start_at,
+            end_at = end_at,
             title = thread['title'],
             description = thread['description'],
             status = status,
