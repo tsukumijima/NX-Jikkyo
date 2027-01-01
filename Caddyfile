@@ -75,6 +75,8 @@ nx-jikkyo.tsukumijima.net {
 		# コメントの多いスレッドでは JSON が数十 MB に達するため、圧縮時の CPU 負荷を抑えつつ転送量を減らす
 		@threads path /api/v1/threads/*
 		encode @threads {
+			# 分割送信では先頭のスレッド情報だけで圧縮の可否が決まるため、既定の512バイトを下回っても圧縮する
+			minimum_length 1
 			gzip 1
 		}
 
