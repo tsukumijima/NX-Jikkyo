@@ -537,9 +537,12 @@ def IsWebSocketClosedError(ex: Exception) -> bool:
     # websockets ライブラリが送出する切断例外
     if isinstance(ex, websockets.exceptions.ConnectionClosed):
         return True
-    # Starlette 実装で多発する close 済み送信例外
+    # Starlette と Uvicorn が WebSocket の切断後に送信を試みたときに送出する例外
     if isinstance(ex, RuntimeError):
-        return 'Cannot call "send" once a close message has been sent.' in str(ex)
+        message = str(ex)
+        return 'Cannot call "send" once a close message has been sent.' in message or message.startswith(
+            "Unexpected ASGI message 'websocket.send', after sending 'websocket.close'",
+        )
     # Uvicorn の内部例外はクラスを直接 import しづらいため名前で判定する
     return ex.__class__.__name__ == 'ClientDisconnected'
 
