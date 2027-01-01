@@ -97,12 +97,11 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Tokyo
-      # Go ランタイムのメモリ制御:
-      ## デフォルトでは一度確保したヒープを OS に返さないため、ピーク時のメモリをずっと保持し続ける
-      ## 以前は GOGC=off + 800 MiB 制限でメモリ維持を優先していたが、数千 WebSocket 接続時に GC が CPU を占有していた
-      ## ホストメモリに大きな余裕はないため、まずは 1024 MiB まで緩めて GC 頻度と swap リスクのバランスを見る
-      GOGC: "100"
-      GOMEMLIMIT: "1073741824"  # 1024 MiB
+      # 平常時は GOGC でヒープの増加を抑え、WebSocket 接続が集中したときのためにメモリ上限に余裕を持たせる
+      ## 紅白歌合戦のピーク時と同じ7792接続で再現したところ、1024MiB では GC が CPU 時間の 82.9% を占めた
+      ## 2048MiB への引き上げに伴う約 240MiB のメモリ使用量の増加分は MySQL の設定で確保する
+      GOGC: "25"
+      GOMEMLIMIT: "2147483648"  # 2048 MiB
     ports:
       # 外部向け HTTP/HTTPS ポート
       - "${CADDY_HTTP_PORT:-80}:80"
