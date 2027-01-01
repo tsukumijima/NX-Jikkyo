@@ -72,6 +72,12 @@ nx-jikkyo.tsukumijima.net {
 	# 通常 HTTP は Caddy の標準バッファリングを使い、/api/v1/channels の大量ポーリング時の write 回数を抑える
 	## 上流とタイムアウトは WebSocket ルートと同じままにして、既存 API の接続先や失敗判定を変えない
 	handle {
+		# コメントの多いスレッドでは JSON が数十 MB に達するため、圧縮時の CPU 負荷を抑えつつ転送量を減らす
+		@threads path /api/v1/threads/*
+		encode @threads {
+			gzip 1
+		}
+
 		# 通常 HTTP 向けワーカーへのリバースプロキシ
 		# メインプロセス (5610) はニコ生コメント取り込み等のバックグラウンドタスク専用とし、Caddy からは除外する
 		# 5614 を第一候補にして、WebSocket を抱える 5611〜5613 へ通常 HTTP が流れ込む量を最小限にする
